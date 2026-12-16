@@ -1566,7 +1566,7 @@ def write_pages(ds: dict) -> list[dict]:
                             f'{html.escape(own)} <span class="tn">{counts[own]}</span></button>')
             owner_tabs = ('<div class="own-tabs" id="own-tabs">'
                           + "".join(btns) + '</div>')
-        html = PAGE.format(
+        page_html = PAGE.format(
             css=CSS,
             overlays=OVERLAYS,
             unit=u["name"],
@@ -1578,7 +1578,7 @@ def write_pages(ds: dict) -> list[dict]:
             cards=render_cards(u),
         )
         body = f"{slug}.html"
-        atomic_write(SITE / body, html)
+        atomic_write(SITE / body, page_html)
         manifest.append({"name": u["name"], "slug": slug, "stats": st})
     payload = json.dumps({"generated_at": ds["generated_at"], "rev": ds["rev"],
                           "built_at": ds["built_at"], "units": manifest},
