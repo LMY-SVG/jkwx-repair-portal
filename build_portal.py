@@ -93,6 +93,232 @@ F_L_LINES = {
             amount="toIeZ3x", loc="v0YKBa4", desc="w5mT8G9"),
 }
 
+# =====================================================================
+# 维修负责人（国锴装饰专用，2026-12-16）
+# 按钉钉「校区」字段智能匹配：命中表1→陈路，表2→杨建华，都没有→张飞。
+# 校区字段形如「川渝事业部-新都大区-新都东区区域校-新都电子路中心校」，
+# 表里是短名「新都电子路中心校」，且存在一字之差（订单"上都" vs 表"上郡"），
+# 故匹配策略：整串/分段精确包含优先 → difflib 相似度兜底（阈值 0.80）。
+# =====================================================================
+OWNER_DEFAULT = "张飞"
+OWNER_UNIT = "国锴装饰"   # 仅此单位页显示负责人与筛选
+
+# 表1：陈路负责的校区
+_CHEN_SCHOOLS = """成都创意山小学中心校
+成都创意山中学中心校
+成都文华中心校
+成都府青小学中心校
+成都麦浪中学中心校
+成都魅力城中心校
+成都太阳公元小学中心校
+成都昭觉寺中心校
+成都万年场中心校
+成都龙潭寺中心校
+成都锦绣东方中心校
+成都青龙场中心校
+成都紫荆中心校
+成都天府长城中心校
+成都金楠中心校
+成都金楠行课点
+成都簇桥中心校
+成都中和中心校
+成都大源中心校
+成都鹤林中心校
+成都新川中心校
+成都天府新区南湖半岛中心校
+成都华阳中心校（原成都广都中心校）
+成都怡心湖中心校
+新都大区行政部
+新都上郡中学中心校
+新都北城一号小学中心校
+新都体育场中学中心校
+新都静安小学中心校
+新都紫瑞小学中心校
+新都海贝英语中心校
+新都新繁小学中心校
+新都新繁中学中心校
+青白江新广场中心校
+青白江安居路中心校
+青白江凤凰湖中心校
+双流棠湖中心校
+双流东立国际中心校
+双流东立国际行课点
+双流空港国际中心校
+双流体育场中心校
+德阳办公区
+德阳文庙中心校
+德阳万兴中心校
+德阳昆山街中心校
+德阳莱茵中心校
+广汉世纪百盛中心校
+广汉天阶行课点
+广汉北城云璟中心校
+绵竹铜锣湾中心校
+德阳龙湾上城中心校
+什邡百盛广场中心校
+德阳天籁福中心校
+乐山春华广场中心校
+乐山春华广场行课点
+乐山沫若广场中心校
+乐山天悦中心校
+乐山肖坝行课点
+乐山邦泰中心校（新校区）
+泸州城北中心校
+泸州城北行课点
+泸州办公区（城北）
+泸州天远广场中心校
+泸州龙透关中心校
+泸州关口中心校
+泸州龙驰广场中心校
+泸州鑫洋大厦中心校
+自贡东方广场中心校
+自贡泰丰国贸中心校
+自贡南湖国际中心校
+自贡育才中心校"""
+
+# 表2：杨建华负责的校区
+_YANG_SCHOOLS = """成都一区办公区
+成都光华中心校
+成都金沙小学中心校
+成都金沙中学中心校
+成都金沙行课点
+成都万瑞中心校
+成都锦江川师中心校
+成都锦江川师行课点
+成都华熙528小学中心校
+成都优品道中心校
+成都东湖中心校
+成都沙湾中心校
+成都北城天街中心校
+成都梁家巷中心校
+成都九里堤中心校
+成都茶店子中心校
+成都一品天下中心校
+新都电子路中心校
+新都雄飞中学中心校
+新都雄飞中学行课点
+新都五龙山中心校
+新都观澜鹭岛小学中心校
+新都九龙小学中心校
+新都北欧知识城中心校
+新都敬成路中心校
+新都沪丰中心校
+新都丰安中心校
+新都绿地城小学中心校
+郫都望丛中心校
+郫都犀浦中心校
+郫都犀浦行课点
+郫都龙城国际中心校
+郫都时代天街中心校
+郫都一里阳光中心校
+郫都恒创中学中心校
+郫都恒创小学中心校
+郫都恒创小学行课点
+郫都犀浦实验中心校
+郫都思源中心校
+彭州南大街中心校
+彭州三圣北路中心校
+成都二区郫都行政部
+温江柳城中心校
+温江光华国际中心校
+温江成师中心校
+温江亚洲湾中心校
+温江春天广场中心校
+崇州春熙里中心校
+崇州春熙里行课点
+崇州辰居路中心校
+崇州北大资源中心校
+龙泉音乐广场中心校
+龙泉音乐广场行课点
+龙泉吾悦广场中心校
+龙泉皇冠国际行课点
+龙泉大面中心校
+龙泉青台山中心校
+龙泉凯旋门中心校
+龙泉十陵中心校
+南充白塔中心校
+南充白塔行课点
+南充北湖中心校
+南充希望城中心校（希望城行课点）
+南充仁和中心校
+南充中虹国际中心校
+南充北湖行课点2
+遂宁区域办公区
+遂宁大都会中心校
+遂宁康城国际中心校
+遂宁康城国际行课点
+遂宁康城国际中心校河东行课点仓库
+遂宁康城国际中心校河东分裂校仓库
+遂宁邮政大厦中心校
+遂宁阳光城中心校
+遂宁尚城雅庭中心校
+合川体育馆中心校
+合川老重百中心校
+合川濮湖中心校
+北碚状元碑中心校
+北碚吾悦广场中心校
+北碚蔡家中心校
+巴南恒大城校区
+巴南鱼洞秀街中心校
+巴南万达中心校
+九龙坡润璟广场中心校
+九龙坡石桥铺中心校
+九龙坡云领天街中心校
+九龙坡办公区
+大渡口九宫庙中心校"""
+
+# (归一化短名, 负责人) 有序对；括号别名也作为匹配键（如"原成都广都中心校"）
+_OWNER_PAIRS: list[tuple[str, str]] = []
+for _block, _own in ((_CHEN_SCHOOLS, "陈路"), (_YANG_SCHOOLS, "杨建华")):
+    for _line in _block.splitlines():
+        _line = _line.strip()
+        if not _line:
+            continue
+        _OWNER_PAIRS.append((re.sub(r"[\s（()）]", "", _line), _own))
+        _m = re.search(r"[（(](.*?)[)）]", _line)
+        if _m and _m.group(1).strip():
+            _OWNER_PAIRS.append((re.sub(r"\s", "", _m.group(1)), _own))
+
+
+def owner_of(area: str) -> str:
+    """按钉钉校区字段推断维修负责人；匹配不到返回张飞。
+
+    精确包含（整串/分段/后缀组合）优先，命中即取最具体的短名对应负责人；
+    都没有则用 difflib 相似度兜底（阈值 0.80），处理"上都/上郡"这类笔误。
+    """
+    if not area:
+        return OWNER_DEFAULT
+    segs = [x.strip() for x in re.split(r"[-—/、,，]", area) if x.strip()]
+    candidates = list(segs) + [area]
+    for i in range(len(segs)):
+        candidates.append("".join(segs[i:]))
+    candidates = [re.sub(r"[\s（()）]", "", c) for c in candidates]
+
+    # 1) 精确包含：分数=短名长度（越长越具体）
+    best_score, best_owner = 0, None
+    for short, owner in _OWNER_PAIRS:
+        if not short:
+            continue
+        for c in candidates:
+            if short in c and len(short) > best_score:
+                best_score, best_owner = len(short), owner
+    if best_owner:
+        return best_owner
+    # 2) 相似度兜底：整段与短名 ratio，取最高且 >=0.80
+    try:
+        import difflib  # noqa: PLC0415
+        for short, owner in _OWNER_PAIRS:
+            if not short:
+                continue
+            for c in segs:
+                cn = re.sub(r"[\s（()）]", "", c)
+                r = difflib.SequenceMatcher(None, short, cn).ratio()
+                if r > best_score and r >= 0.80:
+                    best_score, best_owner = r, owner
+    except Exception:  # noqa: BLE001
+        pass
+    return best_owner or OWNER_DEFAULT
+
 
 # ------------------------------------------------------------------ 拉数
 def _dws_retry(*args: str, tries: int = 8, timeout: int = 120) -> dict:
@@ -352,6 +578,8 @@ def build_dataset(only_unit: str | None = None) -> dict:
                 "bills": mine,
                 "media": MEDIA.get(no) or [],
                 "total": sum(b["total"] or 0 for b in mine),
+                # 维修负责人：按校区名智能匹配（仅国锴装饰页展示，其余单位忽略）
+                "owner": owner_of(text_of(c.get(F_APP_AREA))) if name == OWNER_UNIT else "",
             })
 
     out_units = []
@@ -487,6 +715,14 @@ body{background:#f2f3f5;color:#1a1d23;font:14px/1.55 -apple-system,BlinkMacSyste
 .it .d{font-size:12px;color:#5f6672;margin-top:3px}
 .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
 .kv span:first-child{color:#6b7280} .kv span:last-child{font-weight:600}
+/* ---- 维修负责人（国锴装饰专用）---- */
+.kv.owner{margin-top:5px;padding:7px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px}
+.kv.owner span:first-child{color:#9a3412}
+.owner-name{color:#c2410c;font-weight:700;font-size:13px}
+.own-tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.own-tabs button{flex:1 1 auto;min-width:64px;border:1px solid #fed7aa;background:#fff;color:#9a3412;padding:7px 8px;border-radius:9px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.own-tabs button.on{background:#c2410c;border-color:#c2410c;color:#fff}
+.own-tabs button .tn{opacity:.75;font-size:11px;margin-left:2px}
 .money{display:flex;justify-content:space-between;align-items:baseline;background:#f6f9ff;border-radius:9px;padding:11px 12px;margin-top:8px}
 .qrs{width:52px;height:52px;border-radius:7px;flex:none;cursor:pointer;display:block}
 .qrlink{display:block;margin-top:10px;padding:13px 11px;font-size:13px;color:#0a9d5c;font-weight:600;background:#f2f8f4;border-radius:9px;text-decoration:none}
@@ -538,6 +774,9 @@ body{background:#f2f3f5;color:#1a1d23;font:14px/1.55 -apple-system,BlinkMacSyste
  .filter .ftitle{color:#c9d0da}
  .chips button{background:#21262e;border-color:#2a3038;color:#b6bdc9}
  .chips button.on{background:#1c2f4d;border-color:#3b8bff;color:#8fb8ff}
+ .kv.owner{background:#2a231c;border-color:#5c3a22} .kv.owner span:first-child{color:#e7a875} .owner-name{color:#fbbf24}
+ .own-tabs button{background:#21262e;border-color:#5c3a22;color:#e7a875}
+ .own-tabs button.on{background:#c2410c;border-color:#c2410c;color:#fff}
  .dfield input[type=date]{background:#21262e;border-color:#2a3038;color:#e6e8ec;color-scheme:dark}
  .dfield .clr{background:#2a3038;color:#b6bdc9}
  .sfield input[type=search]{background:#21262e;border-color:#2a3038;color:#e6e8ec;color-scheme:dark}
@@ -568,14 +807,6 @@ body{background:#f2f3f5;color:#1a1d23;font:14px/1.55 -apple-system,BlinkMacSyste
 .arr .arr-form{display:flex;gap:6px;align-items:center}
 .arr input[type=date]{border:1px solid #dcdfe4;border-radius:9px;padding:7px 9px;font-size:12.5px;color:#1a1d23;-webkit-appearance:none;appearance:none;font-family:inherit}
 .overdue{display:none}
-/* ---- 超期闪红：待维修 + 未标已安排 + 派单满 5 天（含第 5 天） ---- */
-@keyframes odflash{0%,100%{background:#fff}50%{background:#ffdcdc}}
-@keyframes odflashD{0%,100%{background:#1a1e24}50%{background:#4a1518}}
-.card.od{animation:odflash 1.15s ease-in-out infinite;border-left:3px solid #e5484d;
-box-shadow:0 0 0 1px rgba(229,72,77,.25)}
-@media (prefers-color-scheme:dark){.card.od{animation-name:odflashD}}
-@media (prefers-reduced-motion:reduce){.card.od{animation:none;background:#ffdcdc}}
-
 /* ---- 提示条 ---- */
 .toast{position:fixed;left:50%;bottom:12%;transform:translateX(-50%) translateY(20px);background:rgba(20,26,34,.92);color:#fff;font-size:13px;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:.25s;z-index:120;max-width:80vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -684,14 +915,13 @@ OVERLAYS = """<div id="qrOv" class="qrov"><button type="button" class="ov-x">✕
       setStatus(no,true,v,box);
     }else if(e.target.classList.contains('arr-undo')){setStatus(no,false,'',box)}
   });
-  // ---- 超期：待维修且未安排，派单满 5 天（含第 5 天）→ 卡片底面持续闪红 ----
+  // ---- 超时：待维修且未安排，超派单时间 5 天 ----
   function overdueCheck(){
     var lim=today();lim.setDate(lim.getDate()-5);
     cards.forEach(function(c){
       var no=c.getAttribute('data-no'),s=c.getAttribute('data-s'),day=c.getAttribute('data-d')||'';
       var m=MARKS[no];
-      var bad=s!=='done'&&!(m&&m.arranged)&&day&&new Date(day+'T00:00:00')<=lim;
-      c.classList.toggle('od',!!bad);
+      var bad=s==='pending'&&!(m&&m.arranged)&&day&&new Date(day+'T00:00:00')<lim;
       var b=c.querySelector('.overdue');
       if(b)b.style.display=bad?'':'none';
     });
@@ -816,13 +1046,10 @@ def media_section(order: dict) -> str:
         fname = str(m.get("file") or "")
         if not fname:
             continue
-        base = f"media/{urlquote(no, safe='')}/"
-        src = base + urlquote(fname, safe='')
-        # 网格里一律用缩略图（几十 KB），点开才拉原图（2026-11-25）：
-        # 之前直接 <img src=原图>，一单 2~5MB，手机扫码要转很久。
-        # manifest 没给 thumb 的（老单/别的电脑传的）退回原图，不会白图。
-        thumb = str(m.get("thumb") or "")
-        src_grid = base + urlquote(thumb, safe='') if thumb else src
+        src = f"media/{urlquote(no, safe='')}/{urlquote(fname, safe='')}"
+        # 宫格优先用小缩略图（秒开），没有 thumb 字段的旧数据回退原图
+        tname = str(m.get("thumb") or fname)
+        tsrc = f"media/{urlquote(no, safe='')}/{urlquote(tname, safe='')}"
         name = str(m.get("name") or fname)
         nesc = html.escape(name, quote=True)
         if m.get("video"):
@@ -833,8 +1060,8 @@ def media_section(order: dict) -> str:
         else:
             thumbs.append(
                 f'<button type="button" class="thb" data-src="{src}" '
-                f'data-name="{nesc}"><img src="{src_grid}" loading="lazy" '
-                f'decoding="async" alt="报修图片"/></button>')
+                f'data-name="{nesc}"><img src="{tsrc}" loading="lazy" '
+                f'alt="报修图片"/></button>')
     if not thumbs:
         return ""
     return (f'<div class="sec">报修图片/视频（{len(thumbs)}）点击查看大图</div>'
@@ -896,6 +1123,7 @@ PAGE = """<!DOCTYPE html>
     <button data-f="pending">待维修 <span class="tn">{pending}</span></button>
     <button data-f="done">已维修 <span class="tn">{done}</span></button>
   </div>
+  {owner_tabs}
   <div id="list">{cards}</div>
   <div id="empty" class="empty" style="display:none"><span id="empty-title">该条件下暂无单据</span><div id="empty-sub" style="margin-top:8px;font-size:12px;color:#9aa0ac"></div></div>
 </div>
@@ -906,7 +1134,8 @@ PAGE = """<!DOCTYPE html>
   var fromEl=document.getElementById('d-from'),toEl=document.getElementById('d-to');
   var chips=[].slice.call(document.querySelectorAll('#chips button'));
   var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
-  var state={{q:'all',f:'all',from:'',to:'',kw:''}};
+  var ownTabs=[].slice.call(document.querySelectorAll('#own-tabs button'));
+  var state={{q:'all',f:'all',from:'',to:'',kw:'',owner:'all'}};
 
   // 本单位实际派单日期范围（用于空结果时给出可选项，避免误判"页面坏了"）
   // 每单校区名缓存（.loc 即钉钉「校区」全串，如 川渝事业部-…-新都电子路中心校）
@@ -939,7 +1168,8 @@ PAGE = """<!DOCTYPE html>
       var okDate=(!lo||(day&&day>=lo))&&(!hi||(day&&day<=hi));
       var okTab=(state.f==='all'||c.dataset.s===state.f);
       var okKw=!state.kw||((c.dataset.area||'').indexOf(state.kw)>=0);
-      var show=okDate&&okTab&&okKw;
+      var okOwner=state.owner==='all'||(c.dataset.owner||'')===state.owner;
+      var show=okDate&&okTab&&okKw&&okOwner;
       c.style.display=show?'':'none';
       if(show){{n++;sum+=parseFloat(c.dataset.amt||0);
         if(c.dataset.s==='done')d++;else p++;}}
@@ -959,6 +1189,7 @@ PAGE = """<!DOCTYPE html>
     var parts=[];
     if(state.kw)parts.push('校区含「'+state.kw+'」');
     if(lo||hi)parts.push((lo||'最早')+' 至 '+(hi||'今天'));
+    if(state.owner!=='all')parts.push('负责人 '+state.owner);
     parts.push(state.f==='pending'?'待维修':state.f==='done'?'已维修':'全部状态');
     document.getElementById('dhint').innerHTML=parts.join(' · ')+
       '　→　命中 <b>'+n+'</b> 单';
@@ -1020,6 +1251,14 @@ PAGE = """<!DOCTYPE html>
     }};
   }});
 
+  // 维修负责人筛选（仅国锴装饰页有 ownTabs 按钮）
+  ownTabs.forEach(function(b){{
+    b.onclick=function(){{
+      ownTabs.forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');
+      state.owner=b.dataset.o||'all';apply();
+    }};
+  }});
+
   apply();
 
   // ---- 实时性：后台数据一变就自动换页 ----
@@ -1061,9 +1300,9 @@ PAGE = """<!DOCTYPE html>
           return;
         }}
         // 数据变了：保留用户当前的筛选条件，只把内容换掉
-        var keepF=state.f, keepQ=state.q, keepFrom=state.from, keepTo=state.to;
+        var keepF=state.f, keepQ=state.q, keepFrom=state.from, keepTo=state.to, keepOwner=state.owner;
         try{{sessionStorage.setItem('jkwx-f',JSON.stringify(
-          {{f:keepF,q:keepQ,from:keepFrom,to:keepTo}}))}}catch(e){{}}
+          {{f:keepF,q:keepQ,from:keepFrom,to:keepTo,owner:keepOwner}}))}}catch(e){{}}
         hardReload(j.rev);
       }})
       .catch(function(){{}})
@@ -1093,6 +1332,11 @@ PAGE = """<!DOCTYPE html>
         if(tb){{tabs.forEach(function(x){{x.classList.remove('on')}});tb.classList.add('on')}}
         state.f=saved.f;
       }}
+      if(saved.owner&&saved.owner!=='all'){{
+        var ob=ownTabs.filter(function(x){{return x.dataset.o===saved.owner}})[0];
+        if(ob){{ownTabs.forEach(function(x){{x.classList.remove('on')}});ob.classList.add('on')}}
+        state.owner=saved.owner;
+      }}
       apply();
     }}
   }}catch(e){{}}
@@ -1103,7 +1347,7 @@ PAGE = """<!DOCTYPE html>
 </html>"""
 
 
-CARD = """<div class="card {status}" data-no="{no}" data-s="{status}" data-d="{dateKey}" data-amt="{amtRaw}">
+CARD = """<div class="card {status}" data-no="{no}" data-s="{status}" data-d="{dateKey}" data-amt="{amtRaw}" data-owner="{owner}">
   <div class="row">
     <div class="no">{no}</div>
     <div style="display:flex;align-items:center;gap:8px;flex:none">{qrsmall}
@@ -1114,6 +1358,7 @@ CARD = """<div class="card {status}" data-no="{no}" data-s="{status}" data-d="{d
   <div class="addr">{address}</div>
   <div class="kv"><span>申请人 / 电话</span><span>{applicant} {phone}</span></div>
   <div class="kv"><span>派单时间</span><span>{dispatchDate}</span></div>
+  {owner_kv}
   {items}
   {bills}
   {media}
@@ -1251,8 +1496,12 @@ def render_cards(unit: dict) -> str:
     if not unit["orders"]:
         return ""
     out = []
+    show_owner = unit["name"] == OWNER_UNIT
     for o in unit["orders"]:
         items_html, bill_html = order_items_bills(o)
+        owner = (o.get("owner") or "") if show_owner else ""
+        owner_kv = (f'<div class="kv owner"><span>维修负责人</span>'
+                    f'<span class="owner-name">{html.escape(owner)}</span></div>') if owner else ""
         out.append(CARD.format(
             status=o["status"],
             statusText="已维修" if o["status"] == "done" else "待维修",
@@ -1265,6 +1514,8 @@ def render_cards(unit: dict) -> str:
             dispatchDate=o["dispatchDate"] or "—",
             dateKey=o["dispatchDate"] if o["dispatchDate"] != "—" else "",
             amtRaw=f'{o["total"]:.2f}',
+            owner=html.escape(owner, quote=True),
+            owner_kv=owner_kv,
             items="".join(items_html),
             bills=bill_html,
             qrsmall=qr_block(o),
@@ -1300,6 +1551,21 @@ def write_pages(ds: dict) -> list[dict]:
     for u in ds["units"]:
         slug = f"u-{unit_token(u['name'])}"
         st = u["stats"]
+        # 维修负责人筛选：仅国锴装饰页显示，选项为该单位实际出现的负责人
+        owner_tabs = ""
+        if u["name"] == OWNER_UNIT:
+            counts: dict[str, int] = {}
+            for o in u["orders"]:
+                own = o.get("owner") or OWNER_DEFAULT
+                counts[own] = counts.get(own, 0) + 1
+            order_own = [x for x in ("陈路", "杨建华", OWNER_DEFAULT) if x in counts]
+            order_own += [x for x in sorted(counts) if x not in order_own]
+            btns = [f'<button class="on" data-o="all">全部负责人 <span class="tn">{st["total"]}</span></button>']
+            for own in order_own:
+                btns.append(f'<button data-o="{html.escape(own, quote=True)}">'
+                            f'{html.escape(own)} <span class="tn">{counts[own]}</span></button>')
+            owner_tabs = ('<div class="own-tabs" id="own-tabs">'
+                          + "".join(btns) + '</div>')
         html = PAGE.format(
             css=CSS,
             overlays=OVERLAYS,
@@ -1308,6 +1574,7 @@ def write_pages(ds: dict) -> list[dict]:
             generated_at=ds["generated_at"],
             total=st["total"], done=st["done"], pending=st["pending"],
             amount=money(st["amount"]),
+            owner_tabs=owner_tabs,
             cards=render_cards(u),
         )
         body = f"{slug}.html"
